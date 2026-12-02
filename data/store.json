@@ -1,0 +1,26 @@
+{
+  "whatsbot": {
+    "botActive": true,
+    "storeName": "براند ستايل",
+    "waNumber": "01012345678",
+    "tone": "friendly",
+    "deliveryInfo": "الشحن متاح لجميع المحافظات خلال 24-48 ساعة",
+    "stats": {
+      "msgs": 2,
+      "auto": 2,
+      "leads": 0,
+      "alerts": 0
+    },
+    "products": [
+      {
+        "id": 1,
+        "title": "بنطلون جينز كحلي",
+        "price": 550,
+        "keywords": "بنطلون جينز كحلي مقاسات 30 32 34 36 38 بوست"
+      }
+    ],
+    "leads": [],
+    "alerts": []
+  },
+  "projects": []
+}
