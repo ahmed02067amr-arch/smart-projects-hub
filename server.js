@@ -376,3 +376,65 @@ app.listen(PORT, () => {
   ensureDB();
   console.log(`✅ Hub Server running on http://localhost:${PORT}`);
 });
+
+const VERIFY_TOKEN = process.env.VERIFY_TOKEN || "x_ai_webhook_verify_123";
+const WHATSAPP_TOKEN = process.env.WHATSAPP_TOKEN || "GTSZAVsZCXfvtarBuwPKUs0qZC0wIICWFhSInfx";
+const PHONE_NUMBER_ID = process.env.PHONE_NUMBER_ID || "1492764910588685";
+
+app.get("/webhook", (req, res) => {
+  const mode = req.query["hub.mode"];
+  const token = req.query["hub.verify_token"];
+  const challenge = req.query["hub.challenge"];
+
+  if (mode === "subscribe" && token === VERIFY_TOKEN) {
+    console.log("Webhook verified successfully!");
+    return res.status(200).send(challenge);
+  }
+  return res.sendStatus(403);
+});
+
+app.post("/webhook", async (req, res) => {
+  res.sendStatus(200);
+
+  try {
+    const entry = req.body?.entry?.[0];
+    const change = entry?.changes?.[0];
+    const value = change?.value;
+    const message = value?.messages?.[0];
+
+    if (!message || message.type !== "text") return;
+
+    const from = message.from;
+    const userText = message.text.body;
+
+    const baseUrl = `${req.protocol}://${req.get("host")}`;
+    const aiResponse = await fetch(`${baseUrl}/api/reply`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: userText })
+    });
+
+    const aiData = await aiResponse.json();
+    const replyText =
+      aiData.reply || aiData.response || aiData.text || "تم استلام رسالتك.";
+
+    await fetch(
+      `https://graph.facebook.com/v21.0/${PHONE_NUMBER_ID}/messages`,
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${WHATSAPP_TOKEN}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          messaging_product: "whatsapp",
+          to: from,
+          type: "text",
+          text: { body: replyText }
+        })
+      }
+    );
+  } catch (err) {
+    console.error("Webhook error:", err);
+  }
+});
