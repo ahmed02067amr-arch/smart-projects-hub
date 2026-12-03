@@ -378,7 +378,7 @@ app.listen(PORT, () => {
 });
 
 const VERIFY_TOKEN = process.env.VERIFY_TOKEN || "x_ai_webhook_verify_123";
-const WHATSAPP_TOKEN = process.env.WHATSAPP_TOKEN || "GTSZAVsZCXfvtarBuwPKUs0qZC0wIICWFhSInfx";
+const WHATSAPP_TOKEN = process.env.WHATSAPP_TOKEN || "EAAVFEwXJbKwBTAupmCfzAW3BadbIsUZA4PUTFUaOxuUBQPOPngyX3TWDbx0DaEixLWjQVZCqGaoCauRZBZA47cS6K4YYswVqZB9pZBzUHTp4e78coLtLygmMcyfHb2UU9JhA1jCTah0j4GVHCb2ld0kWZCGRamTpu800zJsu3zVGIDDZBKdpZCiXDsBowgB7NJ38783vAK7W3jvrhF9pwcpAqb4ay79fZC0vUtlECXEMIvWglDtZAm45ZAjAZAgfd6ZCZByNDUMqLPzUZBgXTW5ROuv9hjCa";
 const PHONE_NUMBER_ID = process.env.PHONE_NUMBER_ID || "1492764910588685";
 
 app.get("/webhook", (req, res) => {
