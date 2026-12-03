@@ -336,11 +336,40 @@ app.post("/api/projects", (req, res) => {
 });
 
 
-app.post("/api/reply", (req, res) => {
-  const msg = String((req.body && req.body.message) || "").trim();
-  const sender = String((req.body && req.body.sender) || "guest").trim();
-  if (!msg) return res.status(400).json({ ok: false, error: "message is required" });
-  res.json({ ok: true, sender, reply: "Auto-reply received: " + msg });
+app.post("/api/reply", async (req, res) => {
+  try {
+    const msg = String((req.body && req.body.message) || "").trim();
+    const sender = String((req.body && req.body.sender) || "guest").trim();
+    if (!msg) return res.status(400).json({ ok: false, error: "message is required" });
+
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return res.json({ ok: true, sender, reply: "Auto-reply (no GEMINI_API_KEY set): " + msg });
+    }
+
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
+    const r = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: msg }] }]
+      })
+    });
+    const data = await r.json();
+    const aiText =
+      (data &&
+        data.candidates &&
+        data.candidates[0] &&
+        data.candidates[0].content &&
+        data.candidates[0].content.parts &&
+        data.candidates[0].content.parts[0] &&
+        data.candidates[0].content.parts[0].text) ||
+      "لم أتمكن من توليد رد الآن";
+
+    res.json({ ok: true, sender, reply: aiText.trim() });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
 });
 
 app.listen(PORT, () => {
