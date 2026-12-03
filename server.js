@@ -335,6 +335,14 @@ app.post("/api/projects", (req, res) => {
   res.json({ ok: true, project: item, projects: db.projects });
 });
 
+
+app.post("/api/reply", (req, res) => {
+  const msg = String((req.body && req.body.message) || "").trim();
+  const sender = String((req.body && req.body.sender) || "guest").trim();
+  if (!msg) return res.status(400).json({ ok: false, error: "message is required" });
+  res.json({ ok: true, sender, reply: "Auto-reply received: " + msg });
+});
+
 app.listen(PORT, () => {
   ensureDB();
   console.log(`✅ Hub Server running on http://localhost:${PORT}`);
